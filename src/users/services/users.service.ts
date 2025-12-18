@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { CreateUserDto, updateUserDto, UserLoginDto } from "../dtos/users.dto";
 import { User } from "../schemas/users.schema";
@@ -6,13 +7,14 @@ import { InjectModel } from "@nestjs/mongoose";
 import { CommonUtils } from "src/commons/utils";
 import { UserResponse } from "../responses/users.response";
 import * as bcrypt from 'bcrypt';
-import { access } from "fs";
+import { ReferralService } from "src/referrals/services/referrals.service";
 
 @Injectable()
 export class UserService{
    constructor(
-      @InjectModel(User.name)
-      private readonly userModel: Model<User>
+      @InjectModel(User.name) private readonly userModel: Model<User>,
+
+      private readonly referralService: ReferralService
    ){}
 
 async registerUser(createUserDto: CreateUserDto){
@@ -31,34 +33,29 @@ async registerUser(createUserDto: CreateUserDto){
         throw new BadRequestException("username already exists")
 
     }
-   
+    
 
+    let referringUser = null as any;
+
+    if (createUserDto.referredBy) {
+            referringUser = await this.userModel.findOne({ referralCode: createUserDto.referredBy});
+
+            if (!referringUser) {
+                throw new BadRequestException('Invalid referral code.');
+            }
+        }
+
+
+     
     //2.hash password
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
     
 
-
+     
     //3.generate referral
     const referralCode = CommonUtils.generateReferralCode();
 
-    //! code to implement increase in amount for referring users
-    if(createUserDto.referredBy){
-        const referringUser = await this.userModel.findOne({
-            referralCode: createUserDto.referredBy
-        });
-
-        if(referringUser){
-            await this.userModel.findByIdAndUpdate(
-                referringUser._id, {
-                   totalEarned: referringUser.totalEarned + 20,
-                   amount: referringUser.amount + 20,
-                   totalReferred: referringUser.totalReferred + 1
-                }
-            );
-        }}
-
-
-
+    
     //prepare an instance to save user on db
     const newUser = new this.userModel({
         fullName: createUserDto.fullName,
@@ -77,6 +74,20 @@ async registerUser(createUserDto: CreateUserDto){
     const savedUser = await newUser.save(); 
     console.log("Saved User:", savedUser); 
 
+    //! We will implement a code to increase amount for referering users
+        if(referringUser){
+            await this.referralService.createReferralTracing(
+                referringUser._id.toString(),
+                savedUser._id.toString()
+            )
+
+            await this.userModel.findByIdAndUpdate(referringUser._id, {
+                totalEarned: referringUser.totalEarned + 20,
+                amount: referringUser.amount + 20,
+                totalReffered: referringUser.totalReffered + 1
+            });
+        }
+    
 
     //6.map user to the response interceptor
     const userResponse: UserResponse = {
