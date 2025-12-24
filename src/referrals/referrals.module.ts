@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Referral, referralSchema } from './schemas/referrals.schema';
 import { ReferralService } from './services/referrals.service';
+import { ReferralsController } from './controllers/referrals.controller';
 
 @Module({
     imports: [
@@ -12,6 +13,7 @@ import { ReferralService } from './services/referrals.service';
     ],
 
     controllers: [
+        ReferralsController
 
     ],
 

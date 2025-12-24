@@ -9,6 +9,7 @@ import { ExchangeRatesModule } from './exchange-rates/exchange-rates.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { JwtStrategy } from './commons/guards/jwt.strategy';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -22,7 +23,9 @@ import { JwtStrategy } from './commons/guards/jwt.strategy';
     ReferralsModule, 
     TasksModule, 
     TransactionsModule,
-     ExchangeRatesModule, ],
+    ExchangeRatesModule,
+    ScheduleModule.forRoot(),
+    ],
   controllers: [AppController],
   providers: [AppService,
     JwtStrategy

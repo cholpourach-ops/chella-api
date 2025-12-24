@@ -266,6 +266,18 @@ return{
 
   }
 
+  //reward management servies
+  async addTaskRewardToUser(userId:string, rewardAmount:number){
+    const user = await this.userModel.findById(userId);
+     if(!user){
+        throw new BadRequestException("User not found");
+     }
+
+     user.totalEarned += rewardAmount;
+     await user.save();
+
+  }
+
 
 }
 

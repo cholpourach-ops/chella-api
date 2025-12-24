@@ -30,7 +30,6 @@ export class UsersController {
   }
 
   //chellapi/users/all
-  @JwtAuthGuard()
   @Get('/get-all')
   async getAllUsers(@Req() req){
     console.log('Method:' ,req.Method);
