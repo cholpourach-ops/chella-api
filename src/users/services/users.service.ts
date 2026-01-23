@@ -58,7 +58,7 @@ async registerUser(createUserDto: CreateUserDto){
     
     //prepare an instance to save user on db
     const newUser = new this.userModel({
-        fullName: createUserDto.fullName,
+        fullname: createUserDto.fullName,
         username: createUserDto.userName,
         password: hashedPassword,
         referralCode: referralCode,
